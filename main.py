@@ -20,7 +20,30 @@ ENTRY = (
 )
 
 
+def validate_format(text: str) -> None:
+    """Gate the review format: at most 2 sentences, no exclamation marks.
+
+    The judge brief requires deadpan understatement: no shouting, no "!",
+    and a verdict a real review page would post. At most two sentences.
+    """
+    sentences = [s for s in text.split(".") if s.strip()]
+    if len(sentences) > 2:
+        raise ValueError(f"entry has {len(sentences)} sentences, over the 2-sentence cap")
+    if "!" in text:
+        raise ValueError("entry must not contain exclamation marks")
+
+
+def validate_length(text: str) -> None:
+    """Gate the entry length: 1-250 characters, not whitespace-only."""
+    if not text or not text.strip():
+        raise ValueError("entry must not be empty or whitespace-only")
+    if len(text) > 250:
+        raise ValueError(f"entry is {len(text)} chars, over the 250-char cap")
+
+
 def main() -> None:
+    validate_length(ENTRY)
+    validate_format(ENTRY)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUT_DIR")
     if not out_dir:
         raise SystemExit("MAKEFUN_OUTPUT_DIR or OUT_DIR must be set")
